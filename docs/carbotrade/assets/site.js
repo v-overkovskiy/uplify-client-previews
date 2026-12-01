@@ -181,48 +181,89 @@
       }
       const go = $('[data-cfg-go]', cfg);
       go.href = m.id === 'd4' ? `teplytsia-dnipro-4.html?l=${L}${D[L] ? '&c=' + encodeURIComponent(`СП ${th} мм Standard`) : ''}` : m.href;
-      draw();
+      sync(); draw();
     };
-    // креслення
-    const KX = .62, KY = .3, mq = matchMedia('(max-width:759px)');
+    // плитки ширин на фото: обрана ширина підсвічена, заголовок панелі оновлюється
+    const sync = () => {
+      const w = $('input[name=cfg-w]:checked', f).value, wt = $('[data-cfg-wtitle]', cfg);
+      if (wt) wt.textContent = `Ширина ${w} м`;
+      $$('[data-ght]', cfg).forEach(b => { const on = b.dataset.ght === w; b.setAttribute('aria-pressed', on); b.closest('.ght').classList.toggle('is-on', on); });
+    };
+    $$('[data-ght]', cfg).forEach(b => b.addEventListener('click', () => {
+      const r = $(`input[name=cfg-w][value="${b.dataset.ght}"]`, f); if (!r) return;
+      r.checked = true; fillModels();
+      if (matchMedia('(max-width:1023px)').matches) $('#cfg-panel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }));
+    const KX = .6, KY = .32, mq = matchMedia('(max-width:759px)');
     const draw = () => {
-      const W = mq.matches ? 500 : 800, H = mq.matches ? 380 : 470; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const w = m.wn, h = m.h, n = 18, LP = mq.matches ? 125 : 130;
-      const s = Math.min((W - 70 - LP) / (w + L * KX + .7), (H - 110) / (h + L * KY + .2), 120);
-      const ox = 20 + LP + Math.max(0, (W - 70 - LP - (w + L * KX + .7) * s) / 2), oy = H - 60;
-      const p = (x, z, d) => [(ox + (x + d * KX) * s).toFixed(1), (oy - (z + d * KY) * s).toFixed(1)];
+      if (!svg) return;
+      const W = mq.matches ? 480 : 900, H = mq.matches ? 380 : 520;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const w = m.wn, h = m.h, n = 24, LP = mq.matches ? 80 : 110, M = 1.2;
+      const s = Math.min((W - 60 - LP) / (w + L * KX + 2 * M), (H - 120) / (h + L * KY + M * KY + .6), 130);
+      const ox = 30 + LP + M * s, oy = H - 70;
+      const P = (x, z, d) => [+(ox + (x + d * KX) * s).toFixed(1), +(oy - (z + d * KY) * s).toFixed(1)];
       const arc = t => [w / 2 - w / 2 * Math.cos(t), h * Math.pow(Math.sin(t), .6)];
       const ts = Array.from({ length: n + 1 }, (_, i) => Math.PI * i / n);
-      const pl = (cls, ps) => `<polyline class="${cls}" points="${ps.map(q => q.join(',')).join(' ')}"/>`;
-      const pg = (cls, ps) => `<polygon class="${cls}" points="${ps.map(q => q.join(',')).join(' ')}"/>`;
-      const op = (.10 + th * .016).toFixed(3);
-      let g = pg('c-shadow', [p(0, 0, 0), p(w, 0, 0), p(w, 0, L), p(0, 0, L)]);
-      g += pl('c-rib c-rib--back', ts.map(t => p(...arc(t), L)));
-      for (let i = 0; i < n; i++) { const a = arc(ts[i]), b = arc(ts[i + 1]); g += pg(m.film ? 'c-film' : 'c-skin', [p(...a, 0), p(...b, 0), p(...b, L), p(...a, L)]); }
-      for (let d = 1; d < L; d++) g += pl('c-rib', ts.map(t => p(...arc(t), d)));
-      [3, 6, 9, 12, 15].forEach(i => g += pl('c-long', [p(...arc(ts[i]), 0), p(...arc(ts[i]), L)]));
-      g += pl('c-long', [p(0, 0, 0), p(0, 0, L)]) + pl('c-long', [p(w, 0, 0), p(w, 0, L)]);
-      g += pg('c-end', ts.map(t => p(...arc(t), 0)));
-      const dw = Math.min(.9, w * .3), dh = Math.min(1.8, h - .35);
-      g += pg('c-door', [p(w / 2 - dw / 2, 0, 0), p(w / 2 + dw / 2, 0, 0), p(w / 2 + dw / 2, dh, 0), p(w / 2 - dw / 2, dh, 0)]);
-      g += pl('c-door-l', [p(w / 2, 0, 0), p(w / 2, dh, 0)]);
-      const vw = Math.min(.7, w * .22), vz = dh + .08, vh = Math.min(.35, h - dh - .15);
-      if (vh > .12) g += pg('c-door', [p(w / 2 - vw / 2, vz, 0), p(w / 2 + vw / 2, vz, 0), p(w / 2 + vw / 2, vz + vh, 0), p(w / 2 - vw / 2, vz + vh, 0)]);
-      g += pl('c-rib c-rib--front', ts.map(t => p(...arc(t), 0)));
+      const J = ps => ps.map(q => q.join(',')).join(' ');
+      const pl = (c, ps, st = '') => `<polyline class="${c}" points="${J(ps)}"${st}/>`;
+      const pg = (c, ps, st = '') => `<polygon class="${c}" points="${J(ps)}"${st}/>`;
+      const film = m.film, op = (.22 + th * .028).toFixed(3);
+      let g = `<defs><linearGradient id="cg-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6E0A2"/><stop offset="1" stop-color="#93C26C"/></linearGradient>
+        <linearGradient id="cg-skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EAF5FF"/><stop offset=".55" stop-color="#BFDDF7"/><stop offset="1" stop-color="#93BFE6"/></linearGradient>
+        <linearGradient id="cg-film" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EBF2"/></linearGradient>
+        <linearGradient id="cg-pipe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9C3CF"/><stop offset="1" stop-color="#6E7B8B"/></linearGradient>
+        <filter id="cg-blur"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
+      // ділянка й тінь
+      g += pg('c-ground', [P(-M, 0, -M), P(w + M, 0, -M), P(w + M, 0, L + M), P(-M, 0, L + M)]);
+      g += pg('c-ground-e', [P(-M, 0, -M), P(w + M, 0, -M), P(w + M, -.25, -M), P(-M, -.25, -M)]);
+      g += pg('c-ground-e2', [P(w + M, 0, -M), P(w + M, 0, L + M), P(w + M, -.25, L + M), P(w + M, -.25, -M)]);
+      g += pg('c-shadow2', [P(.3, 0, .2), P(w + .9, 0, .2), P(w + .9, 0, L + .4), P(.3, 0, L + .4)], ' filter="url(#cg-blur)"');
+      // брус по периметру
+      g += pg('c-base', [P(0, 0, 0), P(w, 0, 0), P(w, 0, L), P(0, 0, L)]) + pg('c-floor', [P(.12, .01, .12), P(w - .12, .01, .12), P(w - .12, .01, L - .12), P(.12, .01, L - .12)]);
+      // грядки з рослинами всередині
+      const bw = Math.min(1, w * .26);
+      [[.25, .25 + bw], [w - .25 - bw, w - .25]].forEach(([a, b]) => {
+        g += pg('c-bed-s', [P(a, 0, .4), P(b, 0, .4), P(b, .22, .4), P(a, .22, .4)]) + pg('c-bed', [P(a, .22, .4), P(b, .22, .4), P(b, .22, L - .4), P(a, .22, L - .4)]);
+        for (let d = .8; d < L - .5; d += .55) { const [px, py] = P((a + b) / 2, .5, d); g += `<circle class="c-plant" cx="${px}" cy="${py}" r="${(s * .17).toFixed(1)}"/><circle class="c-plant-l" cx="${px - s * .05}" cy="${py - s * .06}" r="${(s * .08).toFixed(1)}"/>`; }
+      });
+      // задній торець
+      g += pg('c-end-b', ts.map(t => P(...arc(t), L)));
+      g += pl('c-rib', ts.map(t => P(...arc(t), L)));
+      // покриття: сегменти з градієнтом і канали стільникового листа
+      for (let i = 0; i < n; i++) { const a = arc(ts[i]), b = arc(ts[i + 1]); g += pg(film ? 'c-film' : 'c-skin', [P(...a, 0), P(...b, 0), P(...b, L), P(...a, L)], ` style="fill-opacity:${film ? .62 : op}"`); }
+      if (!film) for (let d = .25; d < L; d += .25) g += pl('c-chan', ts.map(t => P(...arc(t), d)));
+      // дуги каркаса кожен метр і поздовжні зв'язки
+      for (let d = 1; d < L; d++) g += pl('c-rib', ts.map(t => P(...arc(t), d)));
+      [4, 8, 12, 16, 20].forEach(i => g += pl('c-long', [P(...arc(ts[i]), 0), P(...arc(ts[i]), L)]));
+      g += pl('c-long', [P(0, 0, 0), P(0, 0, L)]) + pl('c-long', [P(w, 0, 0), P(w, 0, L)]);
+      // кватирки на даху з боку, видимому глядачу
+      for (let d = 1.5; d < L - 1; d += 4) { const a = arc(ts[16]), b = arc(ts[19]); g += pg('c-vent', [P(...a, d), P(...b, d), P(...b, d + .9), P(...a, d + .9)]); }
+      // передній торець: обшивка, рама, двері, кватирка
+      g += pg(film ? 'c-film c-end' : 'c-skin c-end', ts.map(t => P(...arc(t), 0)), ` style="fill-opacity:${film ? .7 : (+op + .12).toFixed(2)}"`);
+      const dw = Math.min(.9, w * .28), dh = Math.min(1.85, h - .4), dx = w / 2 - dw / 2;
+      g += pg('c-door', [P(dx, 0, 0), P(dx + dw, 0, 0), P(dx + dw, dh, 0), P(dx, dh, 0)]);
+      g += pl('c-frame', [P(dx, 0, 0), P(dx, dh, 0), P(dx + dw, dh, 0), P(dx + dw, 0, 0)]) + pl('c-frame-t', [P(dx, dh / 2, 0), P(dx + dw, dh / 2, 0)]);
+      const [hx, hy] = P(dx + dw - .12, dh * .48, 0); g += `<rect class="c-handle" x="${hx - 2}" y="${hy - 7}" width="4" height="14" rx="2"/>`;
+      const vw = Math.min(.8, w * .24), vz = dh + .12, vh = Math.min(.45, h - dh - .25);
+      if (vh > .15) { g += pg('c-door', [P(w / 2 - vw / 2, vz, 0), P(w / 2 + vw / 2, vz, 0), P(w / 2 + vw / 2, vz + vh, 0), P(w / 2 - vw / 2, vz + vh, 0)]); g += pl('c-frame', [P(w / 2 - vw / 2, vz, 0), P(w / 2 - vw / 2, vz + vh, 0), P(w / 2 + vw / 2, vz + vh, 0), P(w / 2 + vw / 2, vz, 0), P(w / 2 - vw / 2, vz, 0)]); }
+      g += pl('c-rib c-rib--front', ts.map(t => P(...arc(t), 0)));
+      g += pl('c-frame', [P(dx, dh, 0), P(dx, arc(ts[8])[1] * .98, 0)]) + pl('c-frame', [P(dx + dw, dh, 0), P(dx + dw, arc(ts[16])[1] * .98, 0)]);
       // розміри
-      const dim = (a, b, lab, side) => { const mx = (+a[0] + +b[0]) / 2, my = (+a[1] + +b[1]) / 2;
-        return pl('c-dim', [a, b]) + `<circle class="c-dot" cx="${a[0]}" cy="${a[1]}" r="3"/><circle class="c-dot" cx="${b[0]}" cy="${b[1]}" r="3"/><text class="c-lab" x="${mx}" y="${my}" dx="${side[0]}" dy="${side[1]}" text-anchor="${side[2]}">${lab}</text>`; };
-      g += dim(p(0, -.42, 0), p(w, -.42, 0), `${num(w)} м`, [0, 22, 'middle']);
-      g += dim(p(w + .35, 0, 0), p(w + .35, 0, L), `${L} м`, [12, 18, 'start']);
-      g += dim(p(-.3, 0, 0), p(-.3, h, 0), `${num(h)} м`, [-10, 4, 'end']);
-      // людина 1,75 м для масштабу
-      const u = s, fx = ox - LP + 18, fy = oy;
-      g += `<g class="c-man" transform="translate(${fx} ${fy})"><circle cx="0" cy="${-1.62 * u}" r="${.12 * u}"/><path d="M0 ${-1.48 * u}V${-.8 * u}M0 ${-.8 * u}L${-.16 * u} 0M0 ${-.8 * u}L${.16 * u} 0M${-.24 * u} ${-1.2 * u}L0 ${-1.38 * u}L${.24 * u} ${-1.2 * u}"/></g>`;
-      g += `<text class="c-cap" x="${fx}" y="${fy + 20}" text-anchor="middle">1,75 м</text>`;
-      svg.style.setProperty('--op', op); svg.innerHTML = g;
-      const cap = `Схема теплиці «${m.name}»: ширина ${num(w)} м, довжина ${L} м, висота ${num(h)} м, покриття ${covName()}`;
-      $('[data-cfg-cap]', cfg).textContent = cap;
+      const dim = (a, b, lab, side) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        return pl('c-dim', [a, b]) + `<circle class="c-dot" cx="${a[0]}" cy="${a[1]}" r="3.5"/><circle class="c-dot" cx="${b[0]}" cy="${b[1]}" r="3.5"/><text class="c-lab" x="${mx}" y="${my}" dx="${side[0]}" dy="${side[1]}" text-anchor="${side[2]}">${lab}</text>`; };
+      g += dim(P(0, -.55, 0), P(w, -.55, 0), `${num(w)} м`, [0, 24, 'middle']);
+      g += dim(P(w + .5, 0, 0), P(w + .5, 0, L), `${L} м`, [14, 20, 'start']);
+      g += dim(P(-.45, 0, 0), P(-.45, h, 0), `${num(h)} м`, [-12, 4, 'end']);
+      // людина 1,75 м
+      const u = s, [fx, fy] = P(-.9, 0, -.4).map(Number), fx2 = Math.max(22, ox - LP - M * s + 10);
+      g += `<ellipse class="c-shadow" cx="${fx2 + u * .25}" cy="${fy + 3}" rx="${(u * .32).toFixed(1)}" ry="${(u * .08).toFixed(1)}"/>`;
+      g += `<g class="c-man" transform="translate(${fx2} ${fy})"><circle class="c-man-h" cx="0" cy="${-1.62 * u}" r="${.115 * u}"/><path class="c-man-b" d="M${-.17 * u} ${-1.42 * u} h${.34 * u} l${.05 * u} ${.62 * u} h${-.44 * u} z"/><path class="c-man-l" d="M${-.1 * u} ${-.8 * u} L${-.12 * u} 0 M${.1 * u} ${-.8 * u} L${.12 * u} 0"/></g>`;
+      g += `<text class="c-cap" x="${fx2}" y="${fy + 22}" text-anchor="middle">1,75 м</text>`;
+      svg.innerHTML = g;
+      $('[data-cfg-cap]', cfg).textContent = `Схема теплиці «${m.name}»: ширина ${num(w)} м, довжина ${L} м, висота ${num(h)} м, покриття ${covName()}`;
     };
+    mq.addEventListener('change', draw);
     f.addEventListener('change', e => {
       const t = e.target;
       if (t.name === 'cfg-w') fillModels();
@@ -234,30 +275,104 @@
       const sz = $('#rozrakhunok input[name=size]'), r = $('#rozrakhunok input[value=tep]');
       if (sz) sz.value = `«${m.name}», ${num(m.wn)}×${L} м, ${covName()}`; if (r) r.checked = true;
     });
-    mq.addEventListener('change', draw);
     fillModels();
   }
 
-  // сцена «Де стане в пригоді полікарбонат»
-  const sc = $('[data-scene]');
-  if (sc) {
-    const set = k => {
-      sc.dataset.active = k;
-      $$('[data-sc-pan]', sc).forEach(p => p.hidden = p.dataset.scPan !== k);
-      $$('.sc-tab', sc).forEach(b => b.setAttribute('aria-pressed', b.dataset.scGo === k));
-      $$('.sc-spot', sc).forEach(b => b.classList.toggle('is-on', b.dataset.scGo === k));
-      $$('.s-g', sc).forEach(g => g.classList.toggle('is-on', g.dataset.sc === k));
-    };
-    sc.addEventListener('click', e => { const b = e.target.closest('[data-sc-go]'); if (b) set(b.dataset.scGo); });
-    $$('.s-g', sc).forEach(g => g.addEventListener('click', () => set(g.dataset.sc)));
-    // наведення на пункт списку чи точку підсвічує об'єкт на схемі; стрілки перемикають задачі
-    const hov = k => $$('.s-g', sc).forEach(g => g.classList.toggle('is-hover', g.dataset.sc === k));
-    $$('.sc-tab, .sc-spot', sc).forEach(b => { b.addEventListener('mouseenter', () => hov(b.dataset.scGo)); b.addEventListener('mouseleave', () => hov(null)); b.addEventListener('focus', () => hov(b.dataset.scGo)); b.addEventListener('blur', () => hov(null)); });
-    const tabs = $$('.sc-tab', sc);
-    tabs.forEach((b, i) => b.addEventListener('keydown', e => {
-      const d = ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : ['ArrowUp', 'ArrowLeft'].includes(e.key) ? -1 : 0;
-      if (d) { e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); set(n.dataset.scGo); }
-    }));
-    set(sc.dataset.active);
+  // полікарбонат під задачу: підпис на фото розкривається в картку, одна відкрита за раз
+  const ug = $('[data-uses]');
+  if (ug) {
+    const btns = $$('[data-ub]', ug);
+    const toggle = (b, open) => { b.setAttribute('aria-expanded', open); $('#' + b.getAttribute('aria-controls')).hidden = !open; b.closest('.ub').classList.toggle('is-open', open); };
+    btns.forEach(b => b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; btns.forEach(x => x !== b && toggle(x, false)); toggle(b, open); }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') btns.forEach(b => { if (b.getAttribute('aria-expanded') === 'true') { toggle(b, false); b.focus(); } }); });
   }
+
+  // сцена подвір'я: клік по підпису чи об'єкту підсвічує полікарбонат і показує картку
+  const yd = $('[data-yard]');
+  if (yd) {
+    const set = k => {
+      yd.classList.add('has-on');
+      $$('.y-g[data-y]', yd).forEach(g => g.classList.toggle('is-on', g.dataset.y === k));
+      $$('.yp', yd).forEach(b => { const on = b.dataset.yGo === k; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+      $$('.yt', yd).forEach(b => b.setAttribute('aria-pressed', b.dataset.yGo === k));
+      $$('[data-y-card]', yd).forEach(c => c.hidden = c.dataset.yCard !== k);
+      const st = $('.yard__stage', yd), pl = $(`.yp[data-y-go="${k}"]`, yd);
+      if (st && pl && st.scrollWidth > st.clientWidth) st.scrollTo({ left: Math.max(0, pl.offsetLeft - st.clientWidth / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    yd.addEventListener('click', e => { const b = e.target.closest('[data-y-go]'); if (b) return set(b.dataset.yGo); const g = e.target.closest('.y-g[data-y]'); if (g) set(g.dataset.y); });
+    const hov = k => $$('.y-g[data-y]', yd).forEach(g => g.classList.toggle('is-hover', g.dataset.y === k));
+    $$('.yp', yd).forEach(b => { b.addEventListener('mouseenter', () => hov(b.dataset.yGo)); b.addEventListener('mouseleave', () => hov(null)); });
+    $$('.y-g[data-y]', yd).forEach(g => { g.addEventListener('mouseenter', () => hov(g.dataset.y)); g.addEventListener('mouseleave', () => hov(null)); });
+    set($('.yp', yd).dataset.yGo);
+  }
+
+  // перемикач кольорів: стримані (за замовчуванням) або яскраві кольори прапора; вибір запам'ятовується
+  const toneBtns = $$('[data-tone-toggle]');
+  const applyTone = t => {
+    document.documentElement.dataset.tone = t;
+    toneBtns.forEach(b => { b.setAttribute('aria-pressed', t === 'bright'); const l = $('[data-tone-label]', b); if (l) l.textContent = t === 'bright' ? 'Яскраві кольори' : 'Стримані кольори'; });
+    try { localStorage.setItem('ct-tone', t); } catch (e) {}
+  };
+  toneBtns.forEach(b => b.addEventListener('click', () => applyTone(document.documentElement.dataset.tone === 'bright' ? 'calm' : 'bright')));
+  applyTone(document.documentElement.dataset.tone || 'calm');
+
+  // поява блоків і заголовків під час гортання; без руху, якщо користувач його вимкнув
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!still && 'IntersectionObserver' in window) {
+    const split = el => {
+      [...el.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) frag.append(t); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; frag.append(s); } });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && !n.matches('svg,br')) split(n);
+      });
+      $$('.w', el).forEach((w, i) => w.style.setProperty('--i', i));
+    };
+    $$('.sec__hd h2, .hero h1, .phead h1, .ahero h1').forEach(h => { split(h); h.classList.add('rv-t'); });
+    const items = $$('.sec__hd, .cat, .ght, .ub, .model, .pc, .dlv__c, .step, .brand, .dir, .pt, .facts li, .ticket, .faq details, .eq, .cfg__panel');
+    items.forEach(el => {
+      const sib = [...el.parentElement.children].filter(x => items.includes(x));
+      el.style.setProperty('--d', Math.min(sib.indexOf(el), 6) * 70 + 'ms'); el.classList.add('rv');
+    });
+    document.documentElement.classList.add('js-rv');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    [...items, ...$$('.rv-t')].forEach(el => io.observe(el));
+  }
+
+})();
+
+/* Висота шапки для повноекранного банера */
+(() => {
+  const h = document.querySelector('.hdr'); if (!h || !document.querySelector('.hero--full')) return;
+  const set = () => document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px');
+  set(); addEventListener('resize', set, { passive: true });
+})();
+
+/* Мобільна карусель фото в банері: автогортання + свайп */
+(() => {
+  const t = document.querySelector('[data-hx]'), dots = document.querySelector('[data-hx-dots]'); if (!t || !dots) return;
+  const mq = matchMedia('(max-width:759px)'), rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const slides = () => [...t.children].sort((a, b) => a.offsetLeft - b.offsetLeft);
+  const btns = [...dots.children];
+  let i = 0, timer = 0, hold = 0, vis = true;
+  const cur = () => Math.round(t.scrollLeft / t.clientWidth);
+  const mark = () => { i = cur(); btns.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false')); };
+  const go = k => { const s = slides(); i = (k + s.length) % s.length; t.scrollTo({ left: s[i].offsetLeft, behavior: rm.matches ? 'auto' : 'smooth' }); };
+  const stop = () => { clearInterval(timer); timer = 0; };
+  const start = () => { stop(); if (!mq.matches || rm.matches || !vis || Date.now() < hold) return; timer = setInterval(() => go(cur() + 1), 4500); };
+  const pause = () => { hold = Date.now() + 8000; stop(); setTimeout(start, 8100); };
+  t.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+  ['pointerdown', 'touchstart', 'wheel'].forEach(e => t.addEventListener(e, pause, { passive: true }));
+  btns.forEach((b, k) => b.addEventListener('click', () => { pause(); go(k); }));
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; vis ? start() : stop(); }).observe(t);
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+  mq.addEventListener('change', start); start();
+})();
+
+/* Масштаб підписів на сцені подвір'я разом зі сценою */
+(() => {
+  const inn = document.querySelector('.yard__in'); if (!inn || !window.ResizeObserver) return;
+  const BASE = 968;
+  new ResizeObserver(() => { const w = inn.clientWidth; inn.style.setProperty('--ys', innerWidth > 1180 ? Math.max(.72, Math.min(1, w / BASE)).toFixed(3) : 1); }).observe(inn);
 })();
