@@ -39,3 +39,4 @@
 /* Keep captions out of the photographic cascade; alt text names each colour. */
 .tide-fleet figcaption{display:none}
 .tide .products .product:last-child{grid-column:auto;max-width:none;width:100%}
+.palette .closing,.palette .footer{--accent:#f4c820;--muted:#c8d1c5}.tide .closing,.tide .footer{--accent:#f3cb31;--muted:#c1dfeb}
