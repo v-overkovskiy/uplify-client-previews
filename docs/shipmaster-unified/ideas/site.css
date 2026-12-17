@@ -23,3 +23,8 @@
 @media(min-width:1001px){.studio .studio-showcase{padding-block:20px}.studio .studio-showcase h1{font-size:50px}.studio .studio-showcase .hero-photo{width:min(720px,calc((100svh - 555px)*2.05),100%)}.studio .studio-showcase .hero-photo>img{aspect-ratio:2.05}.studio .studio-showcase .photo-bottom{padding:4px 24px 6px}.studio .hero-benefits{padding-bottom:30px}}
 @media(min-width:701px) and (max-width:1000px){.closing .wrap{flex-wrap:wrap}.closing h2{flex-basis:100%;max-width:none}}
 @media(min-width:701px) and (max-width:1000px){.studio .studio-showcase .hero-photo{width:min(680px,100%)}}
+
+/* User-requested transparent photographs: contain the complete hull and hopper. */
+.hero-photo>img,.engineering .engineering-photo img,.product-photo img,.dialog-grid img,.service-story img{object-fit:contain;object-position:center;filter:drop-shadow(0 16px 16px rgba(0,0,0,.18))}
+.studio .hero-photo>img{mask-image:none}
+.service-story img,.dialog-grid img{aspect-ratio:1.6}

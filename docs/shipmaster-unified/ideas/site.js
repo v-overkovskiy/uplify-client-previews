@@ -9,7 +9,7 @@
   if(sw.getAttribute('aria-pressed')==='true')return;
   const colour=sw.dataset.colour,img=stage.querySelector('[data-colour-photo]');
   stage.dataset.pendingColour=colour;
-  const preload=new Image();preload.src='assets/amur-'+colour+'.webp';
+  const preload=new Image();preload.src='assets/amur-'+colour+'-cutout-v2.webp';
   try{await preload.decode();}catch(_){document.getElementById('colour-status').textContent='Фото не завантажилося. Спробуйте ще раз.';return;}
   if(stage.dataset.pendingColour!==colour)return;
   img.classList.add('loading-photo');
@@ -34,7 +34,7 @@
   document.getElementById('dialog-title').textContent=m.name;
   document.getElementById('dialog-description').textContent=m.description;
   document.getElementById('dialog-price').textContent=m.price+' грн';
-  const image=document.getElementById('dialog-image');image.src='assets/amur-'+colour+'.webp';image.alt='Кораблик Амур, '+names[colour].toLowerCase();
+  const image=document.getElementById('dialog-image');image.src='assets/amur-'+colour+'-cutout-v2.webp';image.alt='Кораблик Амур, '+names[colour].toLowerCase();
   document.getElementById('dialog-specs').innerHTML='<div><dt>Радіус сигналу</dt><dd>600 м</dd></div><div><dt>Бункер</dt><dd>3 літри</dd></div><div><dt>Автопілот GPS</dt><dd>'+(m.gps?'Є':'Немає')+'</dd></div><div><dt>Контроль глибини</dt><dd>'+m.depth+'</dd></div><div><dt>Охолодження</dt><dd>Повітряне</dd></div><div><dt>Гарантія</dt><dd>2 роки</dd></div>';
   document.getElementById('dialog-buy').href=m.urls[colour];
   dialog.showModal();
