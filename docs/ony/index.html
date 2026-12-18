@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="A">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ONY Textile: Shopify storefront concept</title>
+<meta name="description" content="Storefront concept for ONY Textile in Romania: home page, collections and product pages for satin bedding, hotel towels and stretch sofa covers.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#1F3337">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ONY Textile: Shopify storefront concept">
+<meta property="og:description" content="Storefront concept for ONY Textile in Romania: home page, collections and product pages for satin bedding, hotel towels and stretch sofa covers.">
+<meta property="og:url" content="https://preview.uplify.agency/ony/">
+<meta property="og:image" content="https://preview.uplify.agency/ony/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ONY Textile: Shopify storefront concept">
+<meta name="twitter:description" content="Storefront concept for ONY Textile in Romania: home page, collections and product pages for satin bedding, hotel towels and stretch sofa covers.">
+<meta name="twitter:image" content="https://preview.uplify.agency/ony/og.png">
+<link rel="canonical" href="https://preview.uplify.agency/ony/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+<header class="header" id="header">
+  <div class="header__in">
+    <button class="icon-btn only-m" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a href="#/" class="logo" aria-label="ONY Textile home">ONY<span>TEXTILE</span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <button data-mega="products" aria-expanded="false" aria-controls="mega-products">Shop by product<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button data-mega="rooms" aria-expanded="false" aria-controls="mega-rooms">Shop by room<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <a href="#/collections/bedding">Cotton Shine</a>
+      <a href="#/collections/towels/hotel-white">Hotel white</a>
+      <a href="#/collections/sets">Gift sets</a>
+    </nav>
+    <form class="hsearch" id="hsearch" role="search" onsubmit="return false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="searchInput" type="search" placeholder="Search towels, bedding, sofa covers…" autocomplete="off" aria-label="Search products">
+      <div class="search__res" id="searchRes"></div>
+    </form>
+    <div class="header__tools">
+      <button class="icon-btn" id="cartBtn" aria-label="Cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg><span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </div>
+  <div class="mega" id="mega-products" role="region" aria-label="Shop by product"></div>
+  <div class="mega" id="mega-rooms" role="region" aria-label="Shop by room"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<div class="mnav" id="mnav" aria-hidden="true">
+  <div class="mnav__panel" role="dialog" aria-label="Menu">
+    <div class="mnav__head"><span class="logo">ONY<span>TEXTILE</span></span><button class="icon-btn" data-close="mnav" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="seg" id="mnavSeg" role="tablist"><span class="seg__thumb"></span><button role="tab" aria-selected="true" data-tab="products">By product</button><button role="tab" aria-selected="false" data-tab="rooms">By room</button></div>
+    <div class="mnav__quick"><a href="#/collections/bedding">Cotton Shine</a><a href="#/collections/towels/hotel-white">Hotel white</a><a href="#/collections/sofa-covers">Sofa covers</a><a href="#/collections/sets">Gift sets</a></div>
+    <div class="mnav__list" id="mnavList"></div>
+    <div class="mnav__info">
+      <p><b>Delivery</b> across Romania from Bucharest</p>
+      <p><b>Payment</b> by card or cash on delivery</p>
+    </div>
+  </div>
+</div>
+
+<main id="app"></main>
+
+<footer class="footer">
+  <div class="footer__in" id="footer"></div>
+  <div class="footer__bottom">© ONY Textile · Concept by UPLIFY, not a live store</div>
+</footer>
+
+<div class="drawer" id="cart" aria-hidden="true">
+  <div class="drawer__panel" role="dialog" aria-label="Cart">
+    <div class="drawer__head"><h3>Your cart</h3><button class="icon-btn" data-close="cart" aria-label="Close cart"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="drawer__body" id="cartBody"></div>
+    <div class="drawer__foot" id="cartFoot"></div>
+  </div>
+</div>
+
+<div class="cbar" id="cbar">
+  <span class="cbar__label">Concept</span>
+  <div class="cbar__pal" role="radiogroup" aria-label="Colour palette">
+    <button data-pal="A" title="A · Brand sage-teal"><i style="--a:#D5E6E1;--b:#1F3337"></i>A</button>
+    <button data-pal="B" title="B · Warm peach"><i style="--a:#FFDCC7;--b:#3B2A22"></i>B</button>
+    <button data-pal="C" title="C · Sky and lavender"><i style="--a:#E8E1F2;--b:#1E2A3D"></i>C</button>
+    <button data-pal="D" title="D · Sage and cream"><i style="--a:#DCE4D3;--b:#262E28"></i>D</button>
+  </div>
+  <button class="cbar__btn" id="mobBtn">Phone view</button>
+  <button class="cbar__btn" id="phBtn" title="Highlight placeholder data and demo categories">Data to confirm</button>
+</div>
+
+<div class="phone" id="phone" aria-hidden="true">
+  <div class="phone__wrap">
+    <button class="phone__close" data-close="phone">Close phone view</button>
+    <div class="phone__frame"><iframe id="phoneFrame" title="Phone preview"></iframe></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js?v=8"></script>
+</body>
+</html>
